@@ -1,11 +1,13 @@
 # Parking Lot YOLO Monitor
 
-A real-time parking lot occupancy detection system using YOLOv8 and OpenCV. This application monitors parking spaces and detects vehicle occupancy in real-time video feeds.
+A system designed to detect vehicles using a YOLO model and then detecting their position through OpenCV dots drawn on bottom/lower middle part of the vehicles bounding box. 
+
+DISCLAIMER!: The Yolo models used have not been trained in any way and as such are inconsistent (at best), do not expect a 100% success rate, further imporvements will be made, if you need to use the model to detect a specific vehicle/color you can train your own model using custom weights and samples. 
 
 ## Features
 
 - **Real-time Vehicle Detection**: Uses YOLOv8 to detect cars, buses, and trucks
-- **Parking Space Mapping**: Draw custom parking space polygons on the video
+- **Parking Space Mapping**: Draw custom parking space polygons on the video 
 - **Occupancy Detection**: Automatically detects which parking spaces are occupied
 - **Live Statistics**: Displays real-time occupancy metrics
 - **Configurable UI**: Toggle detection boxes and vehicle position markers
@@ -44,12 +46,13 @@ MODEL_PATH = "yolov8m.pt"             # YOLO model file
 CONF_THRESHOLD = 0.25                 # Detection confidence threshold (0-1)
 SHOW_BOXES = True                     # Display vehicle bounding boxes
 SHOW_DOTS = True                      # Display vehicle detection points
-SCALE = 0.50                          # Frame resize scale (50% = better performance)
+SCALE = 0.50                          # Frame resize scale (50% = Some video frames may be too big when at full scale so resize based on your own needs)
 ```
 
 ## Usage
 
-1. Place your video file in the workspace directory (default: `parking_lot_2.mp4`)
+1. Place your video file in the workspace directory (sample video provided: `parking_lot_2.mp4`)
+ IMPORTANT: If you are using a new video make sure to clear the `parking_spaces.json` file so that there is no Polygon overlap from previous runs
 2. Run the application:
    ```bash
    python Yolo_parking.py
@@ -65,8 +68,8 @@ SCALE = 0.50                          # Frame resize scale (50% = better perform
 | **S** | Save all parking spaces to `parking_spaces.json` |
 | **C** | Clear the current polygon being drawn |
 | **U** | Undo the last saved parking space |
-| **B** | Toggle vehicle bounding boxes ON/OFF |
-| **D** | Toggle vehicle detection points ON/OFF |
+| **B** | Toggle vehicle bounding boxes ON/OFF |   - Even if turned off, YOLO will keep on detecting correctly
+| **D** | Toggle vehicle detection points ON/OFF | - Even if turned off, YOLO will keep on detecting correctly
 | **ESC** | Save and exit the application |
 
 ## Workflow
@@ -95,7 +98,7 @@ parking_yolo/
 ├── Yolo_parking.py           # Main application script
 ├── parking_spaces.json       # Saved parking space definitions
 ├── yolov8m.pt                # YOLOv8 Medium model
-├── yolov8n.pt                # YOLOv8 Nano model (alternative)
+├── yolov8n.pt                # YOLOv8 Nano model (alternative) - not recommended (kinda dumb/slow, but can be used if the system can't handle larger ones)
 ├── parking_lot_2.mp4         # Input video file
 └── README.md                 # This file
 ```
@@ -112,7 +115,7 @@ The system detects the following vehicle types (COCO classes):
 - **Frame Scaling**: The default 0.50 scale reduces frame size by 50%, improving performance
 - **Confidence Threshold**: Increase `CONF_THRESHOLD` to reduce false positives
 - **Model Selection**: Use `yolov8n.pt` (Nano) for faster inference on slower hardware
-- **Polygon Simplicity**: Use simpler polygons (fewer points) for better detection accuracy
+- **Polygon Simplicity**: Use simpler polygons (fewer points - 4 is the golden ration) for better detection accuracy
 
 ## Output
 
@@ -149,7 +152,7 @@ The system detects the following vehicle types (COCO classes):
 ## Notes
 
 - Video will loop automatically when it reaches the end
-- All changes to parking spaces are only saved when you press **S** or **ESC**
+- All changes to parking spaces are only saved when you press **S** or **ESC** - Haven't yet added a "Quit system that saves nothing"
 - The system uses point-in-polygon detection for occupancy determination
 - Frame resizing maintains aspect ratio and is applied consistently to preserve polygon coordinates
 
